@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Naruto Idle – Montador de Time de Apoio</title>
+<meta name="claude:search" content="Ferramenta fã para Naruto Idle Online: escolha seu ninja principal (com retrato pixel art) e a página calcula pelas skills qual tipo de dano ele usa e monta o melhor time de 4 apoios para Hunt (PvE) e PvP, com ranking de passivas. Visual de papel e madeira no estilo do jogo. Também chamado de team builder ou calculadora de buffs.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@700;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{--tinta:#1a1310;--papel:#f1e4c6;--papel-escuro:#e6d4ab;--papel-claro:#fffaf0;--destaque:#ffe08a;--borda:#b8955c;--madeira:#4a2c18;--madeira-clara:#7a4c2a;--carvao:#251c16;--noite:#120e0b;--selo:#cc3a22;--selo-escuro:#8e2010;--ouro:#e2ad46;--ouro-claro:#ffe08a;--suave:#6b5644;--medio:#3a2e25;--ok:#2f7a2a;--vida:#5b9a37;--vida-claro:#8bd062;--nin:#3d7fd0;--tai:#d9822b;--gen:#9b59b6;--r:8px;--rg:12px;--titulo:"Dela Gothic One",sans-serif;--corpo:"Zen Kaku Gothic New",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--noite) radial-gradient(ellipse at 50% -10%,#3a2415 0,transparent 60%) no-repeat;color:var(--papel);font:500 15px/1.45 var(--corpo);min-height:100vh}
+img.px{image-rendering:pixelated}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:linear-gradient(var(--madeira),var(--carvao));border-bottom:3px solid var(--ouro);box-shadow:0 4px 0 #000a}
+.top div{max-width:1120px;margin:auto;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.top img{width:40px;height:40px}
+.top h1{font:400 22px var(--titulo);margin:0;color:var(--ouro-claro);text-shadow:2px 2px 0 var(--selo-escuro)}
+.top small{display:block;font:500 12px var(--corpo);color:#d7c2a1;text-shadow:none;margin-top:2px}
+main{max-width:1120px;margin:auto;padding:16px;display:grid;gap:16px}
+.panel{background:var(--papel);color:var(--tinta);border:3px solid var(--madeira);border-radius:var(--rg);box-shadow:0 0 0 2px var(--ouro),0 6px 0 #000a;overflow:hidden}
+.panel>h2{margin:0;padding:9px 16px;background:linear-gradient(var(--madeira-clara),var(--madeira));color:var(--ouro-claro);font:400 15px var(--titulo);border-bottom:2px solid var(--ouro);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.panel>h2 small{font:500 12px var(--corpo);color:#d7c2a1}
+.pb{padding:16px}
+.note{color:var(--suave);font-size:13px;line-height:1.55}
+</style>
+<header class="top"><div><img class="px" src="img/bingo_book.png" alt=""><h1>Time de Apoio<small>Naruto Idle Online · calculadora de passivas do Bingo Book</small></h1></div></header>
+<main>
+<section class="panel"><h2>1 · Escolhe teu ninja principal <small>toca no retrato</small></h2>
+<div class="pb"><input id="q" type="search" placeholder="Buscar ninja…" autocomplete="off"><div id="pick" class="pick"></div></div></section>
+<section class="panel" id="hero"><h2>Teu ninja</h2><div class="pb" id="heroBody"></div></section>
+<section class="panel"><h2>2 · Teu principal e tua conta</h2>
+<div class="pb"><div class="ctl"><label>Rank do teu principal<select id="mrank"><option value="2">Estudante</option><option value="3">Genin</option><option value="4">Chunin</option><option value="5">Jonin</option><option value="6">ANBU</option><option value="7">Sannin</option><option value="8" selected>Kage</option></select></label>
+<label>Nível da tua conta <small style="font-weight:500;color:var(--suave)">(opcional)</small><input type="number" id="lvl" min="1" max="9999" placeholder="ex.: 395"></label></div>
+<div class="note" style="margin-top:8px">Com o nível preenchido, o site mostra também o melhor time que dá pra farmar agora. O time geral e o ranking continuam completos.</div></div></section>
+<section class="panel"><h2>3 · Melhor time <small>principal + 4 apoios</small></h2>
+<div class="pb">
+<div class="tabs" id="tabs"><button class="tab on" data-m="hunt"><img class="px" src="img/hunts.png" alt="">Hunt (PvE)</button><button class="tab" data-m="pvp"><img class="px" src="img/pvp.png" alt="">PvP</button></div>
+<div id="team"></div></div></section>
+<section class="panel"><h2>4 · Teus apoios <small>define o rank, o grau e se é Desperto de cada um</small></h2>
+<div class="pb"><div class="bt"><label class="bulk">Rank de todos: <select id="bulk"><option value="">escolher…</option><option value="0">Estudante</option><option value="1">Genin</option><option value="2">Chunin</option><option value="3">Jonin</option><option value="4">ANBU</option><option value="5">Sannin</option><option value="6">Kage</option></select></label>
+<label class="bulk">Ordem: <select id="ord"><option value="g">maior ganho primeiro</option><option value="j">ordem do jogo</option></select></label></div>
+<div id="rank"></div>
+<div class="note" style="margin-top:8px">O ganho de cada um já considera o rank, o grau e o Desperto que você marcar aqui. Fica salvo neste navegador.</div></div></section>
+<section class="panel"><h2>Como calcula</h2><div class="pb note">
+Força de cada apoio = valor base × fator do rank × (1 + bônus). O bônus vem do grau (G2 +1,25%, G3 +2,5%, G4 +6,25%, G5 +25%) e de ser Desperto (+40%); potencial e talento ficam no padrão. Soma por status limitada a 30%.<br>
+<b>Hunt:</b> só efeitos “+” de dano contam (Ninjutsu, Taijutsu, Genjutsu e Recarga). Ganho = (1 + Σ parte de cada tipo × buff do tipo) ÷ (1 − Recarga). A parte de cada tipo vem de poder ÷ recarga das skills liberadas do principal.<br>
+<b>PvP (suposição, confere no jogo):</b> “+” é buff no teu time e “−” é debuff no inimigo. Ataque = buffs de dano + Recarga + “−Res.” no inimigo. Defesa = Vida, Res. e “−dano/Recarga” no inimigo. Pontuação = ataque × raiz quadrada da defesa (a defesa conta metade do ataque).<br>
+Dados lidos do Bingo Book (69 ninjas). Projeto de fã, sem ligação oficial com o jogo.
+</div></section>
+</main>
+<style>
+input[type=search]{width:100%;background:var(--papel-claro);color:var(--tinta);border:2px solid var(--borda);border-radius:var(--r);padding:10px 12px;font:500 15px var(--corpo);margin-bottom:12px}
+select{background:var(--papel-claro);color:var(--tinta);border:2px solid var(--borda);border-radius:var(--r);padding:8px 10px;font:700 14px var(--corpo)}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;max-height:300px;overflow:auto;padding:4px}
+.pk{background:var(--papel-claro);border:2px solid var(--borda);border-radius:var(--r);padding:6px 4px;text-align:center;cursor:pointer;font:700 11px/1.15 var(--corpo);color:var(--tinta);box-shadow:0 2px 0 var(--borda)}
+.pk img{width:52px;height:52px;display:block;margin:0 auto 4px;background:var(--noite);border-radius:6px;border:2px solid var(--madeira)}
+.pk:hover{background:var(--destaque)}.pk.on{background:var(--ouro-claro);border-color:var(--selo);box-shadow:0 0 0 2px var(--selo)}
+.hero{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:start}
+@media(max-width:560px){.hero{grid-template-columns:84px 1fr}}
+.hero>img{width:100%;aspect-ratio:1;background:var(--noite);border:3px solid var(--madeira);border-radius:var(--rg);box-shadow:0 0 0 2px var(--ouro)}
+.hero h3{margin:0 0 6px;font:400 22px var(--titulo);color:var(--selo-escuro)}
+.tag{display:inline-block;font:700 12px var(--corpo);padding:3px 8px;border-radius:5px;margin:2px 4px 2px 0;color:#fff;background:var(--madeira)}
+.tag.n{background:var(--nin)}.tag.t{background:var(--tai)}.tag.g{background:var(--gen)}.tag.hu{background:#2c5f93}.tag.pv{background:var(--selo-escuro)}
+.dist{display:flex;height:16px;border-radius:8px;overflow:hidden;border:2px solid var(--madeira);margin:10px 0}
+.dist i{display:block;height:100%}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.ctl label{display:flex;flex-direction:column;gap:6px;font:700 13px var(--corpo);color:var(--medio)}
+.ctl b{color:var(--selo-escuro)}input[type=range]{accent-color:var(--selo);width:100%}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.tab{display:flex;gap:6px;align-items:center;background:var(--papel-escuro);color:var(--tinta);border:2px solid var(--borda);border-radius:var(--r);padding:8px 14px;font:400 14px var(--titulo);cursor:pointer;box-shadow:0 3px 0 var(--borda)}
+.tab img{width:22px;height:22px}
+.tab.on{background:var(--selo);color:#fff;border-color:var(--selo-escuro);box-shadow:0 3px 0 var(--selo-escuro)}
+.chk{margin-left:auto;display:flex;gap:6px;align-items:center;font:700 13px var(--corpo);color:var(--medio)}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.sup{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center;background:var(--papel-claro);border:2px solid var(--borda);border-radius:var(--rg);padding:8px}
+.sup img{width:56px;height:56px;background:var(--noite);border-radius:8px;border:2px solid var(--madeira)}
+.sup b{display:block;font:800 14px var(--corpo)}.sup small{color:var(--suave);font-weight:700;font-size:12px}
+.good{color:var(--ok);font-weight:900}
+.res{display:grid;grid-template-columns:minmax(170px,230px) 1fr;gap:20px;margin-top:16px;align-items:start}
+@media(max-width:640px){.res{grid-template-columns:1fr}}
+.score{background:var(--madeira);border-radius:var(--rg);padding:12px 14px;border:2px solid var(--ouro);color:var(--papel)}
+.score .k{font-size:12px;opacity:.85;font-weight:700}.score .v{font:400 34px var(--titulo);color:var(--ouro-claro);text-shadow:2px 2px 0 var(--selo-escuro)}
+.score small{display:block;opacity:.85;margin-top:4px}
+.st{display:grid;grid-template-columns:150px 1fr 56px;gap:8px;align-items:center;font:700 13px var(--corpo);margin:6px 0}
+@media(max-width:480px){.st{grid-template-columns:100px 1fr 48px}}
+.st .bar{height:14px;border:2px solid var(--madeira);border-radius:8px;background:var(--papel-escuro);overflow:hidden}
+.st .bar i{display:block;height:100%;background:linear-gradient(var(--vida-claro),var(--vida))}
+.st .n{text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font:700 11px var(--corpo);color:var(--suave);text-align:left;padding:6px;border-bottom:2px solid var(--borda);text-transform:uppercase}
+td{padding:6px;border-bottom:1px solid var(--papel-escuro);vertical-align:middle}
+td.nm{display:flex;gap:8px;align-items:center;font-weight:800}
+td.nm img{width:32px;height:32px;background:var(--noite);border-radius:6px;border:2px solid var(--madeira)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.ownGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+.ow{background:var(--papel-claro);border:2px solid var(--borda);border-radius:var(--r);padding:5px 3px;text-align:center;cursor:pointer;font:700 10.5px/1.1 var(--corpo);color:var(--tinta);opacity:.5;filter:grayscale(.8)}
+.ow img{width:44px;height:44px;display:block;margin:0 auto 3px;background:var(--noite);border-radius:6px;border:2px solid var(--madeira)}
+.ow.on{opacity:1;filter:none;background:#e2f0d9;border-color:var(--ok)}
+.bt{display:flex;gap:8px;margin-bottom:10px}
+.mini{background:var(--papel-escuro);border:2px solid var(--borda);border-radius:var(--r);padding:5px 10px;font:700 12px var(--corpo);cursor:pointer;color:var(--tinta)}
+.tblwrap{overflow-x:auto}
+.bulk{display:flex;gap:6px;align-items:center;font:700 13px var(--corpo);color:var(--medio)}
+.bt{flex-wrap:wrap;align-items:center}
+td select{padding:4px 6px;font-size:12px}
+td.ck{white-space:nowrap}td.ck label{display:flex;gap:4px;align-items:center;font:700 12px var(--corpo)}
+.dim{opacity:.6}
+input[type=number]{background:var(--papel-claro);color:var(--tinta);border:2px solid var(--borda);border-radius:var(--r);padding:8px 10px;font:700 14px var(--corpo);width:100%}
+h3.sub{margin:18px 0 8px;font:400 15px var(--titulo);color:var(--selo-escuro)}h3.sub:first-child{margin-top:0}
+.ok{color:var(--ok);font-weight:900;font-size:12px}.no{color:var(--selo-escuro);font-weight:700;font-size:12px}
+tr.lock td{background:#00000008}
+</style>
+<script>
+const DATA=[{"id":1,"name":"Naruto Uzumaki","lvl":10,"style":"C","st":[89,91,86,30,91,90,80,86],"moves":[{"c":"T","cd":7.8},{"c":"N","cd":7.8},{"c":"N","cd":10.1},{"c":"T","cd":12.4},{"c":"N","cd":14.7},{"c":"N","cd":15.3},{"c":"N","cd":16.1},{"c":"N","cd":19.1}],"hunt":{"sign":"+","stat":"Ninjutsu","base":5},"pvp":{"sign":"+","stat":"Vida","base":5}},{"id":2,"name":"Sasuke Uchiha","lvl":10,"style":"D","st":[82,96,85,24,84,84,80,108],"moves":[{"c":"T","cd":7.7},{"c":"N","cd":7.7},{"c":"N","cd":10.0},{"c":"T","cd":12.3},{"c":"T","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.1},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Recarga","base":5},"pvp":{"sign":"-","stat":"Genjutsu","base":5}},{"id":3,"name":"Sakura Haruno","lvl":10,"style":"D","st":[79,68,74,85,78,79,90,68],"moves":[{"c":"T","cd":7.8},{"c":"T","cd":7.8},{"c":"G","cd":10.1},{"c":"T","cd":12.4},{"c":"G","cd":14.7},{"c":"T","cd":15.3},{"c":"G","cd":16.2},{"c":"G","cd":19.2}],"hunt":{"sign":"+","stat":"Taijutsu","base":5},"pvp":{"sign":"+","stat":"Res. mental","base":5}},{"id":4,"name":"Kakashi Hatake","lvl":80,"style":"D","st":[92,99,69,74,98,99,84,89],"moves":[{"c":"N","cd":7.8},{"c":"N","cd":7.8},{"c":"N","cd":10.1},{"c":"T","cd":12.4},{"c":"N","cd":14.7},{"c":"N","cd":15.3},{"c":"N","cd":16.1},{"c":"N","cd":19.1}],"hunt":{"sign":"+","stat":"Ninjutsu","base":6},"pvp":{"sign":"-","stat":"Genjutsu","base":5}},{"id":5,"name":"Neji Hyuga","lvl":20,"style":"C","st":[89,58,93,35,93,97,85,93],"moves":[{"c":"T","cd":7.8},{"c":"T","cd":7.8},{"c":"T","cd":10.1},{"c":"T","cd":12.4},{"c":"T","cd":14.7},{"c":"T","cd":15.2},{"c":"T","cd":16.1},{"c":"T","cd":19.0}],"hunt":{"sign":"+","stat":"Taijutsu","base":5},"pvp":{"sign":"+","stat":"Res. ninjutsu","base":5}},{"id":6,"name":"Rock Lee","lvl":20,"style":"C","st":[87,36,87,31,109,82,80,100],"moves":[{"c":"T","cd":7.7},{"c":"T","cd":7.7},{"c":"T","cd":10.0},{"c":"T","cd":12.3},{"c":"T","cd":14.6},{"c":"T","cd":15.2},{"c":"T","cd":16.1},{"c":"T","cd":19.0}],"hunt":{"sign":"+","stat":"Taijutsu","base":5},"pvp":{"sign":"+","stat":"Taijutsu","base":5}},{"id":7,"name":"Tenten","lvl":1,"style":"D","st":[77,80,90,34,73,78,80,107],"moves":[{"c":"T","cd":7.7},{"c":"N","cd":7.7},{"c":"T","cd":10.0},{"c":"T","cd":12.3},{"c":"T","cd":14.6},{"c":"T","cd":15.2},{"c":"N","cd":16.1},{"c":"T","cd":19.0}],"hunt":{"sign":"+","stat":"Recarga","base":5},"pvp":{"sign":"-","stat":"Res. física","base":5}},{"id":8,"name":"Maito Gai","lvl":80,"style":"C","st":[85,56,92,54,92,91,95,115],"moves":[{"c":"N","cd":7.7},{"c":"T","cd":7.7},{"c":"T","cd":10.0},{"c":"T","cd":12.3},{"c":"T","cd":14.6},{"c":"T","cd":15.2},{"c":"T","cd":16.0},{"c":"T","cd":18.9}],"hunt":{"sign":"+","stat":"Taijutsu","base":6},"pvp":{"sign":"+","stat":"Taijutsu","base":5}},{"id":9,"name":"Gaara","lvl":20,"style":"D","st":[85,85,45,31,112,105,95,88],"moves":[{"c":"N","cd":7.8},{"c":"N","cd":7.8},{"c":"N","cd":10.1},{"c":"N","cd":12.4},{"c":"N","cd":14.7},{"c":"N","cd":15.3},{"c":"N","cd":16.1},{"c":"N","cd":19.1}],"hunt":{"sign":"+","stat":"Ninjutsu","base":5},"pvp":{"sign":"+","stat":"Res. física","base":5}},{"id":10,"name":"Temari","lvl":20,"style":"D","st":[85,102,66,36,78,96,84,99],"moves":[{"c":"N","cd":7.7},{"c":"N","cd":7.7},{"c":"N","cd":10.0},{"c":"N","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.1},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Ninjutsu","base":5},"pvp":{"sign":"-","stat":"Res. ninjutsu","base":5}},{"id":11,"name":"Kankuro","lvl":10,"style":"D","st":[84,90,57,36,88,88,80,91],"moves":[{"c":"N","cd":7.8},{"c":"N","cd":7.8},{"c":"N","cd":10.1},{"c":"N","cd":12.4},{"c":"N","cd":14.7},{"c":"N","cd":15.2},{"c":"N","cd":16.1},{"c":"N","cd":19.1}],"hunt":{"sign":"+","stat":"Ninjutsu","base":5},"pvp":{"sign":"-","stat":"Vida","base":5}},{"id":12,"name":"Shikamaru Nara","lvl":20,"style":"D","st":[87,100,65,35,92,88,94,82],"moves":[{"c":"N","cd":7.8},{"c":"T","cd":7.8},{"c":"N","cd":10.1},{"c":"N","cd":12.4},{"c":"T","cd":14.7},{"c":"N","cd":15.3},{"c":"N","cd":16.2},{"c":"N","cd":19.1}],"hunt":{"sign":"+","stat":"Recarga","base":5},"pvp":{"sign":"-","stat":"Taijutsu","base":5}},{"id":13,"name":"Ino Yamanaka","lvl":1,"style":"D","st":[84,88,29,77,87,87,84,82],"moves":[{"c":"N","cd":7.8},{"c":"N","cd":7.8},{"c":"N","cd":10.1},{"c":"G","cd":12.4},{"c":"N","cd":14.7},{"c":"N","cd":15.3},{"c":"G","cd":16.2},{"c":"N","cd":19.1}],"hunt":{"sign":"+","stat":"Genjutsu","base":5},"pvp":{"sign":"-","stat":"Res. mental","base":5}},{"id":14,"name":"Choji Akimichi","lvl":1,"style":"C","st":[82,51,88,23,93,91,92,69],"moves":[{"c":"T","cd":7.8},{"c":"T","cd":7.8},{"c":"T","cd":10.1},{"c":"T","cd":12.4},{"c":"T","cd":14.7},{"c":"T","cd":15.3},{"c":"T","cd":16.2},{"c":"T","cd":19.2}],"hunt":{"sign":"+","stat":"Taijutsu","base":5},"pvp":{"sign":"+","stat":"Res. física","base":5}},{"id":15,"name":"Kiba Inuzuka","lvl":1,"style":"C","st":[81,61,92,22,81,76,80,113],"moves":[{"c":"N","cd":7.7},{"c":"N","cd":7.7},{"c":"T","cd":10.0},{"c":"T","cd":12.3},{"c":"N","cd":14.6},{"c":"T","cd":15.2},{"c":"T","cd":16.0},{"c":"T","cd":18.9}],"hunt":{"sign":"+","stat":"Recarga","base":5},"pvp":{"sign":"+","stat":"Recarga","base":5}},{"id":16,"name":"Hinata Hyuga","lvl":1,"style":"C","st":[83,60,97,30,85,91,85,103],"moves":[{"c":"T","cd":7.7},{"c":"T","cd":7.7},{"c":"T","cd":10.0},{"c":"N","cd":12.3},{"c":"T","cd":14.6},{"c":"T","cd":15.2},{"c":"T","cd":16.1},{"c":"T","cd":19.0}],"hunt":{"sign":"+","stat":"Taijutsu","base":5},"pvp":{"sign":"-","stat":"Ninjutsu","base":5}},{"id":17,"name":"Shino Aburame","lvl":10,"style":"D","st":[85,97,37,31,89,97,95,89],"moves":[{"c":"N","cd":7.8},{"c":"N","cd":7.8},{"c":"N","cd":10.1},{"c":"N","cd":12.4},{"c":"N","cd":14.7},{"c":"N","cd":15.3},{"c":"N","cd":16.1},{"c":"N","cd":19.1}],"hunt":{"sign":"+","stat":"Ninjutsu","base":5},"pvp":{"sign":"-","stat":"Ninjutsu","base":5}},{"id":18,"name":"Asuma Sarutobi","lvl":60,"style":"C","st":[91,80,102,34,97,96,91,108],"moves":[{"c":"N","cd":7.7},{"c":"T","cd":7.7},{"c":"N","cd":10.0},{"c":"T","cd":12.3},{"c":"T","cd":14.6},{"c":"T","cd":15.2},{"c":"N","cd":16.1},{"c":"T","cd":19.0}],"hunt":{"sign":"+","stat":"Taijutsu","base":5},"pvp":{"sign":"+","stat":"Res. mental","base":5}},{"id":19,"name":"Kurenai Yuhi","lvl":60,"style":"D","st":[83,76,47,111,86,92,95,104],"moves":[{"c":"N","cd":7.7},{"c":"G","cd":7.7},{"c":"N","cd":10.0},{"c":"N","cd":12.3},{"c":"G","cd":14.6},{"c":"G","cd":15.2},{"c":"G","cd":16.1},{"c":"G","cd":19.0}],"hunt":{"sign":"+","stat":"Genjutsu","base":5},"pvp":{"sign":"+","stat":"Genjutsu","base":5}},{"id":20,"name":"Zabuza Momochi","lvl":60,"style":"C","st":[91,98,102,29,91,95,80,114],"moves":[{"c":"T","cd":7.7},{"c":"N","cd":7.7},{"c":"T","cd":10.0},{"c":"N","cd":12.3},{"c":"N","cd":14.6},{"c":"T","cd":15.2},{"c":"N","cd":16.0},{"c":"T","cd":18.9}],"hunt":{"sign":"+","stat":"Taijutsu","base":5},"pvp":{"sign":"-","stat":"Taijutsu","base":5}},{"id":21,"name":"Haku","lvl":40,"style":"D","st":[83,112,76,38,79,99,95,115],"moves":[{"c":"T","cd":7.7},{"c":"N","cd":7.7},{"c":"N","cd":10.0},{"c":"N","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.0},{"c":"N","cd":18.9}],"hunt":{"sign":"+","stat":"Recarga","base":5},"pvp":{"sign":"+","stat":"Ninjutsu","base":5}},{"id":22,"name":"Jiraiya","lvl":100,"style":"D","st":[99,99,82,47,99,111,82,105],"moves":[{"c":"N","cd":7.7},{"c":"N","cd":7.7},{"c":"N","cd":10.0},{"c":"N","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.1},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Ninjutsu","base":5},"pvp":{"sign":"-","stat":"Res. ninjutsu","base":5}},{"id":23,"name":"Tsunade","lvl":100,"style":"C","st":[90,91,103,46,108,102,85,97],"moves":[{"c":"N","cd":7.7},{"c":"N","cd":7.7},{"c":"T","cd":10.0},{"c":"N","cd":12.3},{"c":"T","cd":14.6},{"c":"T","cd":15.2},{"c":"T","cd":16.1},{"c":"T","cd":19.0}],"hunt":{"sign":"+","stat":"Taijutsu","base":5},"pvp":{"sign":"+","stat":"Vida","base":5}},{"id":24,"name":"Orochimaru","lvl":100,"style":"D","st":[89,104,85,57,97,104,95,104],"moves":[{"c":"N","cd":7.7},{"c":"N","cd":7.7},{"c":"T","cd":10.0},{"c":"T","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.1},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Ninjutsu","base":5},"pvp":{"sign":"-","stat":"Vida","base":5}},{"id":25,"name":"Kimimaro","lvl":60,"style":"C","st":[87,63,93,43,110,93,95,95],"moves":[{"c":"T","cd":7.8},{"c":"T","cd":7.8},{"c":"T","cd":10.1},{"c":"T","cd":12.3},{"c":"T","cd":14.6},{"c":"T","cd":15.2},{"c":"T","cd":16.1},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Taijutsu","base":5},"pvp":{"sign":"-","stat":"Res. física","base":5}},{"id":26,"name":"Tayuya","lvl":40,"style":"D","st":[86,82,58,105,91,87,83,82],"moves":[{"c":"G","cd":7.8},{"c":"N","cd":7.8},{"c":"N","cd":10.1},{"c":"N","cd":12.4},{"c":"G","cd":14.7},{"c":"G","cd":15.3},{"c":"N","cd":16.2},{"c":"G","cd":19.1}],"hunt":{"sign":"+","stat":"Genjutsu","base":5},"pvp":{"sign":"+","stat":"Genjutsu","base":5}},{"id":27,"name":"Jirobo","lvl":40,"style":"C","st":[99,92,100,24,106,98,80,59],"moves":[{"c":"N","cd":7.8},{"c":"T","cd":7.8},{"c":"N","cd":10.1},{"c":"N","cd":12.5},{"c":"N","cd":14.8},{"c":"T","cd":15.4},{"c":"T","cd":16.3},{"c":"N","cd":19.2}],"hunt":{"sign":"+","stat":"Taijutsu","base":5},"pvp":{"sign":"-","stat":"Recarga","base":5}},{"id":28,"name":"Kidomaru","lvl":40,"style":"D","st":[88,95,48,36,95,95,89,113],"moves":[{"c":"N","cd":7.7},{"c":"N","cd":7.7},{"c":"N","cd":10.0},{"c":"N","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.0},{"c":"N","cd":18.9}],"hunt":{"sign":"+","stat":"Recarga","base":5},"pvp":{"sign":"-","stat":"Recarga","base":5}},{"id":29,"name":"Sakon e Ukon","lvl":40,"style":"C","st":[91,86,95,34,89,88,80,106],"moves":[{"c":"T","cd":7.7},{"c":"N","cd":7.7},{"c":"N","cd":10.0},{"c":"T","cd":12.3},{"c":"N","cd":14.6},{"c":"T","cd":15.2},{"c":"T","cd":16.1},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Taijutsu","base":5},"pvp":{"sign":"+","stat":"Recarga","base":5}},{"id":30,"name":"Itachi Uchiha","lvl":80,"style":"D","st":[88,100,63,119,94,96,85,103],"moves":[{"c":"N","cd":7.7},{"c":"N","cd":7.7},{"c":"N","cd":10.0},{"c":"G","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.1},{"c":"G","cd":19.0}],"hunt":{"sign":"+","stat":"Genjutsu","base":5},"pvp":{"sign":"-","stat":"Res. mental","base":5}},{"id":31,"name":"Kisame Hoshigaki","lvl":80,"style":"C","st":[100,94,97,33,97,92,80,87],"moves":[{"c":"N","cd":7.8},{"c":"T","cd":7.8},{"c":"T","cd":10.1},{"c":"N","cd":12.4},{"c":"N","cd":14.7},{"c":"N","cd":15.3},{"c":"N","cd":16.1},{"c":"N","cd":19.1}],"hunt":{"sign":"+","stat":"Ninjutsu","base":5},"pvp":{"sign":"+","stat":"Res. ninjutsu","base":5}},{"id":32,"name":"Hiruzen Sarutobi","lvl":100,"style":"D","st":[93,108,89,67,96,108,90,91],"moves":[{"c":"N","cd":7.8},{"c":"N","cd":7.8},{"c":"N","cd":10.1},{"c":"N","cd":12.4},{"c":"T","cd":14.7},{"c":"T","cd":15.2},{"c":"N","cd":16.1},{"c":"N","cd":19.1}],"hunt":{"sign":"+","stat":"Ninjutsu","base":5},"pvp":{"sign":"+","stat":"Ninjutsu","base":5}},{"id":33,"name":"Rock Lee (S)","lvl":500,"style":"C","st":[87,36,98,31,110,88,82,108],"moves":[{"c":"T","cd":7.7},{"c":"T","cd":7.7},{"c":"T","cd":10.0},{"c":"T","cd":12.3},{"c":"T","cd":14.6},{"c":"T","cd":15.2},{"c":"T","cd":16.1},{"c":"T","cd":19.0}],"hunt":{"sign":"+","stat":"Recarga","base":5},"pvp":{"sign":"+","stat":"Res. física","base":5}},{"id":34,"name":"Kankurō (S)","lvl":500,"style":"D","st":[84,100,58,36,93,92,81,96],"moves":[{"c":"N","cd":7.8},{"c":"N","cd":7.8},{"c":"N","cd":10.0},{"c":"N","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.1},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Res. física","base":5},"pvp":{"sign":"-","stat":"Recarga","base":5}},{"id":35,"name":"Temari (S)","lvl":500,"style":"D","st":[84,104,66,36,78,94,82,99],"moves":[{"c":"N","cd":7.7},{"c":"N","cd":7.7},{"c":"N","cd":10.0},{"c":"N","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.1},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Recarga","base":5},"pvp":{"sign":"-","stat":"Taijutsu","base":5}},{"id":36,"name":"Tenten (S)","lvl":625,"style":"D","st":[82,86,95,34,78,84,82,109],"moves":[{"c":"T","cd":7.7},{"c":"T","cd":7.7},{"c":"T","cd":10.0},{"c":"T","cd":12.3},{"c":"T","cd":14.6},{"c":"T","cd":15.2},{"c":"T","cd":16.1},{"c":"T","cd":19.0}],"hunt":{"sign":"+","stat":"Taijutsu","base":5},"pvp":{"sign":"-","stat":"Recarga","base":5}},{"id":37,"name":"Sakura (S)","lvl":625,"style":"C","st":[85,72,98,66,88,84,88,69],"moves":[{"c":"N","cd":7.8},{"c":"T","cd":7.8},{"c":"T","cd":10.1},{"c":"T","cd":12.4},{"c":"T","cd":14.7},{"c":"T","cd":15.3},{"c":"T","cd":16.2},{"c":"T","cd":19.2}],"hunt":{"sign":"+","stat":"Vida","base":5},"pvp":{"sign":"+","stat":"Vida","base":5}},{"id":38,"name":"Naruto (S)","lvl":625,"style":"C","st":[91,97,88,30,93,93,80,96],"moves":[{"c":"N","cd":7.8},{"c":"T","cd":7.8},{"c":"N","cd":10.0},{"c":"N","cd":12.3},{"c":"T","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.1},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Recarga","base":5},"pvp":{"sign":"+","stat":"Res. ninjutsu","base":5}},{"id":39,"name":"Neji (S)","lvl":625,"style":"C","st":[91,62,98,35,95,100,86,101],"moves":[{"c":"T","cd":7.7},{"c":"T","cd":7.7},{"c":"T","cd":10.0},{"c":"T","cd":12.3},{"c":"T","cd":14.6},{"c":"T","cd":15.2},{"c":"T","cd":16.1},{"c":"T","cd":19.0}],"hunt":{"sign":"+","stat":"Res. ninjutsu","base":5},"pvp":{"sign":"-","stat":"Ninjutsu","base":5}},{"id":40,"name":"Maito Gai (S)","lvl":750,"style":"C","st":[87,56,96,54,93,92,95,117],"moves":[{"c":"T","cd":7.7},{"c":"T","cd":7.7},{"c":"T","cd":10.0},{"c":"T","cd":12.3},{"c":"T","cd":14.6},{"c":"T","cd":15.1},{"c":"T","cd":16.0},{"c":"T","cd":18.9}],"hunt":{"sign":"+","stat":"Recarga","base":6},"pvp":{"sign":"+","stat":"Vida","base":5}},{"id":41,"name":"Chiyo","lvl":750,"style":"D","st":[82,108,62,40,92,100,104,112],"moves":[{"c":"N","cd":7.7},{"c":"N","cd":7.7},{"c":"N","cd":10.0},{"c":"N","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.0},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Vida","base":6},"pvp":{"sign":"+","stat":"Res. ninjutsu","base":5}},{"id":42,"name":"Kakashi (S)","lvl":750,"style":"D","st":[90,102,68,80,98,99,84,83],"moves":[{"c":"N","cd":7.8},{"c":"G","cd":7.8},{"c":"N","cd":10.1},{"c":"N","cd":12.4},{"c":"N","cd":14.7},{"c":"N","cd":15.3},{"c":"N","cd":16.2},{"c":"N","cd":19.1}],"hunt":{"sign":"+","stat":"Res. ninjutsu","base":6},"pvp":{"sign":"-","stat":"Res. ninjutsu","base":5}},{"id":43,"name":"Gaara (S)","lvl":875,"style":"D","st":[90,108,45,31,124,118,102,106],"moves":[{"c":"N","cd":7.7},{"c":"N","cd":7.7},{"c":"N","cd":10.0},{"c":"N","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.1},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Res. física","base":5},"pvp":{"sign":"+","stat":"Res. ninjutsu","base":5}},{"id":44,"name":"Deidara","lvl":875,"style":"D","st":[88,120,52,42,100,104,108,114],"moves":[{"c":"N","cd":7.7},{"c":"N","cd":7.7},{"c":"N","cd":10.0},{"c":"N","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.0},{"c":"N","cd":18.9}],"hunt":{"sign":"+","stat":"Ninjutsu","base":5},"pvp":{"sign":"-","stat":"Res. ninjutsu","base":5}},{"id":45,"name":"Sasori","lvl":875,"style":"D","st":[84,112,70,40,104,104,104,112],"moves":[{"c":"N","cd":7.7},{"c":"N","cd":7.7},{"c":"N","cd":10.0},{"c":"N","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.0},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Recarga","base":5},"pvp":{"sign":"-","stat":"Vida","base":5}},{"id":46,"name":"Anko","lvl":1000,"style":"D","st":[88,90,24,102,92,90,96,78],"moves":[{"c":"G","cd":7.8},{"c":"N","cd":7.8},{"c":"G","cd":10.1},{"c":"N","cd":12.4},{"c":"G","cd":14.7},{"c":"N","cd":15.3},{"c":"G","cd":16.2},{"c":"N","cd":19.1}],"hunt":{"sign":"+","stat":"Genjutsu","base":5},"pvp":{"sign":"-","stat":"Vida","base":5}},{"id":47,"name":"Sora","lvl":1000,"style":"C","st":[88,97,97,22,92,86,82,91],"moves":[{"c":"T","cd":7.8},{"c":"N","cd":7.8},{"c":"T","cd":10.1},{"c":"N","cd":12.4},{"c":"T","cd":14.7},{"c":"N","cd":15.2},{"c":"T","cd":16.1},{"c":"N","cd":19.1}],"hunt":{"sign":"+","stat":"Taijutsu","base":5},"pvp":{"sign":"+","stat":"Vida","base":5}},{"id":48,"name":"Kiba (S)","lvl":1000,"style":"C","st":[88,64,104,24,92,84,84,120],"moves":[{"c":"T","cd":7.7},{"c":"N","cd":7.7},{"c":"T","cd":10.0},{"c":"T","cd":12.3},{"c":"T","cd":14.6},{"c":"T","cd":15.1},{"c":"T","cd":16.0},{"c":"T","cd":18.9}],"hunt":{"sign":"+","stat":"Taijutsu","base":5},"pvp":{"sign":"-","stat":"Ninjutsu","base":5}},{"id":49,"name":"Hinata (S)","lvl":1250,"style":"C","st":[88,64,106,32,92,98,92,108],"moves":[{"c":"T","cd":7.7},{"c":"T","cd":7.7},{"c":"T","cd":10.0},{"c":"T","cd":12.3},{"c":"T","cd":14.6},{"c":"T","cd":15.2},{"c":"T","cd":16.1},{"c":"T","cd":19.0}],"hunt":{"sign":"+","stat":"Recarga","base":6},"pvp":{"sign":"+","stat":"Res. ninjutsu","base":5}},{"id":50,"name":"Shino (S)","lvl":1250,"style":"D","st":[88,109,36,28,100,109,102,108],"moves":[{"c":"N","cd":7.7},{"c":"T","cd":7.7},{"c":"N","cd":10.0},{"c":"N","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.1},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Res. ninjutsu","base":6},"pvp":{"sign":"-","stat":"Ninjutsu","base":5}},{"id":51,"name":"Shizune","lvl":1250,"style":"D","st":[90,108,54,34,90,102,98,104],"moves":[{"c":"N","cd":7.7},{"c":"T","cd":7.7},{"c":"N","cd":10.0},{"c":"N","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.1},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Vida","base":6},"pvp":{"sign":"-","stat":"Res. física","base":5}},{"id":52,"name":"Sai","lvl":1500,"style":"C","st":[86,108,84,30,90,96,90,116],"moves":[{"c":"T","cd":7.7},{"c":"N","cd":7.7},{"c":"N","cd":10.0},{"c":"N","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.1},{"c":"N","cd":16.0},{"c":"N","cd":18.9}],"hunt":{"sign":"+","stat":"Recarga","base":6},"pvp":{"sign":"+","stat":"Ninjutsu","base":5}},{"id":53,"name":"Kabuto","lvl":1500,"style":"D","st":[88,103,46,109,88,92,94,84],"moves":[{"c":"T","cd":7.8},{"c":"N","cd":7.8},{"c":"N","cd":10.1},{"c":"N","cd":12.4},{"c":"G","cd":14.7},{"c":"N","cd":15.3},{"c":"N","cd":16.2},{"c":"G","cd":19.1}],"hunt":{"sign":"+","stat":"Genjutsu","base":6},"pvp":{"sign":"-","stat":"Recarga","base":5}},{"id":54,"name":"Kurenai (S)","lvl":1500,"style":"D","st":[84,78,48,118,88,94,98,107],"moves":[{"c":"G","cd":7.7},{"c":"G","cd":7.7},{"c":"G","cd":10.0},{"c":"G","cd":12.3},{"c":"G","cd":14.6},{"c":"G","cd":15.2},{"c":"G","cd":16.1},{"c":"G","cd":19.0}],"hunt":{"sign":"+","stat":"Res. mental","base":6},"pvp":{"sign":"+","stat":"Genjutsu","base":6}},{"id":55,"name":"Yamato","lvl":1750,"style":"D","st":[93,115,56,36,108,109,98,110],"moves":[{"c":"N","cd":7.7},{"c":"N","cd":7.7},{"c":"N","cd":10.0},{"c":"N","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.0},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Res. física","base":5},"pvp":{"sign":"-","stat":"Ninjutsu","base":5}},{"id":56,"name":"Sasuke (S)","lvl":1750,"style":"C","st":[88,114,88,72,88,90,84,111],"moves":[{"c":"T","cd":7.7},{"c":"N","cd":7.7},{"c":"G","cd":10.0},{"c":"N","cd":12.3},{"c":"N","cd":14.6},{"c":"G","cd":15.2},{"c":"N","cd":16.0},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Ninjutsu","base":5},"pvp":{"sign":"-","stat":"Recarga","base":5}},{"id":57,"name":"Orochimaru (S)","lvl":1750,"style":"D","st":[90,111,72,46,102,108,102,109],"moves":[{"c":"N","cd":7.7},{"c":"N","cd":7.7},{"c":"N","cd":10.0},{"c":"T","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.1},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Recarga","base":5},"pvp":{"sign":"-","stat":"Res. ninjutsu","base":5}},{"id":58,"name":"Ino (S)","lvl":2000,"style":"D","st":[86,98,28,98,88,98,102,92],"moves":[{"c":"N","cd":7.8},{"c":"G","cd":7.8},{"c":"N","cd":10.1},{"c":"G","cd":12.4},{"c":"N","cd":14.7},{"c":"G","cd":15.2},{"c":"N","cd":16.1},{"c":"G","cd":19.1}],"hunt":{"sign":"+","stat":"Ninjutsu","base":5},"pvp":{"sign":"-","stat":"Recarga","base":5}},{"id":59,"name":"Kotetsu","lvl":2000,"style":"C","st":[90,60,107,66,104,88,92,83],"moves":[{"c":"T","cd":7.8},{"c":"N","cd":7.8},{"c":"G","cd":10.1},{"c":"T","cd":12.4},{"c":"T","cd":14.7},{"c":"T","cd":15.3},{"c":"T","cd":16.2},{"c":"T","cd":19.1}],"hunt":{"sign":"+","stat":"Res. física","base":5},"pvp":{"sign":"-","stat":"Res. física","base":5}},{"id":60,"name":"Izumo","lvl":2000,"style":"D","st":[88,107,72,30,94,104,92,103],"moves":[{"c":"T","cd":7.7},{"c":"N","cd":7.7},{"c":"N","cd":10.0},{"c":"T","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.1},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Recarga","base":5},"pvp":{"sign":"-","stat":"Recarga","base":5}},{"id":61,"name":"Chōji (S)","lvl":2500,"style":"C","st":[98,60,104,24,114,102,100,98],"moves":[{"c":"T","cd":7.7},{"c":"T","cd":7.7},{"c":"T","cd":10.0},{"c":"T","cd":12.3},{"c":"T","cd":14.6},{"c":"T","cd":15.2},{"c":"T","cd":16.1},{"c":"T","cd":19.0}],"hunt":{"sign":"+","stat":"Res. física","base":5},"pvp":{"sign":"+","stat":"Taijutsu","base":5}},{"id":62,"name":"Shikamaru (S)","lvl":2500,"style":"D","st":[90,113,42,52,102,104,110,97],"moves":[{"c":"N","cd":7.7},{"c":"N","cd":7.7},{"c":"N","cd":10.0},{"c":"N","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.1},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Res. mental","base":6},"pvp":{"sign":"-","stat":"Taijutsu","base":5}},{"id":63,"name":"Hidan","lvl":2500,"style":"C","st":[92,98,104,30,100,94,86,98],"moves":[{"c":"T","cd":7.7},{"c":"T","cd":7.7},{"c":"N","cd":10.0},{"c":"T","cd":12.3},{"c":"T","cd":14.6},{"c":"T","cd":15.2},{"c":"T","cd":16.1},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Taijutsu","base":5},"pvp":{"sign":"-","stat":"Vida","base":5}},{"id":64,"name":"Asuma (S)","lvl":3000,"style":"C","st":[91,105,105,34,102,100,88,95],"moves":[{"c":"T","cd":7.8},{"c":"N","cd":7.8},{"c":"T","cd":10.1},{"c":"N","cd":12.3},{"c":"T","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.1},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Res. física","base":5},"pvp":{"sign":"+","stat":"Res. ninjutsu","base":5}},{"id":65,"name":"Chiriku","lvl":3000,"style":"C","st":[94,94,112,30,104,98,98,88],"moves":[{"c":"T","cd":7.8},{"c":"N","cd":7.8},{"c":"T","cd":10.1},{"c":"T","cd":12.4},{"c":"N","cd":14.7},{"c":"T","cd":15.3},{"c":"T","cd":16.1},{"c":"N","cd":19.1}],"hunt":{"sign":"+","stat":"Res. ninjutsu","base":5},"pvp":{"sign":"-","stat":"Taijutsu","base":5}},{"id":66,"name":"Guren","lvl":3000,"style":"D","st":[86,113,70,34,110,102,90,113],"moves":[{"c":"T","cd":7.7},{"c":"N","cd":7.7},{"c":"N","cd":10.0},{"c":"N","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.0},{"c":"N","cd":18.9}],"hunt":{"sign":"+","stat":"Ninjutsu","base":5},"pvp":{"sign":"-","stat":"Res. física","base":5}},{"id":67,"name":"Utakata","lvl":3500,"style":"D","st":[90,108,34,100,92,104,98,108],"moves":[{"c":"N","cd":7.7},{"c":"G","cd":7.7},{"c":"N","cd":10.0},{"c":"G","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.2},{"c":"G","cd":16.1},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Res. ninjutsu","base":5},"pvp":{"sign":"-","stat":"Res. ninjutsu","base":5}},{"id":68,"name":"Yugito Nii","lvl":3500,"style":"C","st":[92,108,108,30,94,98,84,118],"moves":[{"c":"T","cd":7.7},{"c":"T","cd":7.7},{"c":"N","cd":10.0},{"c":"T","cd":12.3},{"c":"N","cd":14.6},{"c":"T","cd":15.1},{"c":"N","cd":16.0},{"c":"N","cd":18.9}],"hunt":{"sign":"+","stat":"Ninjutsu","base":5},"pvp":{"sign":"+","stat":"Recarga","base":5}},{"id":69,"name":"Kakuzu","lvl":3500,"style":"D","st":[94,112,90,30,110,100,100,104],"moves":[{"c":"N","cd":7.7},{"c":"N","cd":7.7},{"c":"N","cd":10.0},{"c":"N","cd":12.3},{"c":"N","cd":14.6},{"c":"N","cd":15.2},{"c":"N","cd":16.1},{"c":"N","cd":19.0}],"hunt":{"sign":"+","stat":"Vida","base":5},"pvp":{"sign":"+","stat":"Ninjutsu","base":4}}];
+const $=i=>document.getElementById(i);
+const PW=[40,40,60,80,100,120,150,250];
+const TY={N:'Ninjutsu',T:'Taijutsu',G:'Genjutsu'};
+const COL={N:'var(--nin)',T:'var(--tai)',G:'var(--gen)'};
+const CL={N:'n',T:'t',G:'g'};
+const DIMS=['ownN','ownT','ownG','rec','rdP','rdN','rdM','vida','ruP','ruN','ruM','eN','eT','eG','eRec'];
+const LAB={ownN:'+ Ninjutsu',ownT:'+ Taijutsu',ownG:'+ Genjutsu',rec:'+ Recarga',rdP:'Inim. −Res. física',rdN:'Inim. −Res. ninjutsu',rdM:'Inim. −Res. mental',vida:'+ Vida',ruP:'+ Res. física',ruN:'+ Res. ninjutsu',ruM:'+ Res. mental',eN:'Inim. −Ninjutsu',eT:'Inim. −Taijutsu',eG:'Inim. −Genjutsu',eRec:'Inim. −Recarga'};
+let mode='hunt',mainId=21;
+const RF=[1,1.14,1.28,1.44,1.58,1.7,2],RN=['Estudante','Genin','Chunin','Jonin','ANBU','Sannin','Kage'],GB=[0,.0125,.025,.0625,.25];
+let cfg={};try{cfg=JSON.parse(localStorage.getItem('nio_cfg')||'{}')||{}}catch(e){}
+const C=id=>cfg[id]||(cfg[id]={r:2,g:0,d:false});
+const saveCfg=()=>{try{localStorage.setItem('nio_cfg',JSON.stringify(cfg))}catch(_){}};
+const bonus=c=>GB[c.g]+(c.d?.4:0);
+const f1=x=>(Math.round(x*10)/10).toString().replace('.',',');
+const pct=x=>f1(x*100)+'%';
+const img=(d,c)=>`<img class="px ${c||''}" src="img/${d.id}.png" alt="${d.name}" loading="lazy">`;
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function profile(m,nm){
+ const w={N:0,T:0,G:0};
+ m.moves.slice(0,nm).forEach((mv,i)=>{w[mv.c]+=PW[i]/mv.cd});
+ const t=w.N+w.T+w.G||1;return{N:w.N/t,T:w.T/t,G:w.G/t};
+}
+function dimOf(e,m){
+ const s=e.sign,k=e.stat;
+ if(s==='+'){
+  if(k==='Ninjutsu')return'ownN';if(k==='Taijutsu')return'ownT';if(k==='Genjutsu')return'ownG';if(k==='Recarga')return'rec';
+  if(m==='hunt')return null;
+  if(k==='Vida')return'vida';if(k==='Res. física')return'ruP';if(k==='Res. ninjutsu')return'ruN';if(k==='Res. mental')return'ruM';
+ }else{
+  if(m==='hunt')return null;
+  if(k==='Ninjutsu')return'eN';if(k==='Taijutsu')return'eT';if(k==='Genjutsu')return'eG';if(k==='Recarga')return'eRec';
+  if(k==='Res. física')return'rdP';if(k==='Res. ninjutsu')return'rdN';if(k==='Res. mental')return'rdM';
+ }
+ return null;
+}
+function vec(d,m){const c=C(d.id),rf=RF[c.r],nb=bonus(c),e=m==='hunt'?d.hunt:d.pvp,dim=dimOf(e,m),v={};if(dim)v[dim]=e.base/100*rf*(1+nb);return v}
+function score(tot,p,m,w){
+ const c=k=>Math.min(.3,tot[k]||0);
+ let atk=(1+p.N*c('ownN')+p.T*c('ownT')+p.G*c('ownG'))/(1-c('rec'));
+ if(m==='hunt')return{s:atk,atk,def:1};
+ atk*=1+p.T*c('rdP')+p.N*c('rdN')+p.G*c('rdM');
+ const eD=(c('eN')+c('eT')+c('eG'))/3+c('eRec')*.5;
+ const def=(1+c('vida'))*(1+(c('ruP')+c('ruN')+c('ruM'))/3)/(1-Math.min(.6,eD));
+ return{s:atk*Math.pow(def,w),atk,def};
+}
+function add(a,b){const r=Object.assign({},a);for(const k in b)r[k]=(r[k]||0)+b[k];return r}
+function compute(){
+ const m=DATA.find(d=>d.id===mainId),nm=+$('mrank').value;
+ const w=.5;
+ const p=profile(m,nm);
+ const cands=DATA.filter(d=>d.id!==m.id);
+ const items=cands.map(d=>({d,v:vec(d,mode)})).filter(x=>Object.keys(x.v).length);
+ const base=score({},p,mode,w).s;
+ const solo=items.map(x=>({...x,sc:score(x.v,p,mode,w)})).sort((a,b)=>b.sc.s-a.sc.s);
+ function search(arr){
+  const byDim={};arr.forEach(x=>{const k=Object.keys(x.v)[0];(byDim[k]=byDim[k]||[]).push(x)});
+  const set=new Set(arr.slice(0,22));Object.values(byDim).forEach(a=>a.slice(0,5).forEach(x=>set.add(x)));
+  const pool=[...set],n=pool.length,K=Math.min(4,n);let best=null,bt=[];
+  (function rec(st,ch,tot){
+   if(ch.length===K){const s=score(tot,p,mode,w);if(!best||s.s>best.s){best=s;best.tot=tot;bt=ch.slice()}return}
+   for(let i=st;i<=n-(K-ch.length);i++){ch.push(pool[i]);rec(i+1,ch,add(tot,pool[i].v));ch.pop()}
+  })(0,[],{});
+  return{team:bt,best};
+ }
+ const L=+$('lvl').value||0;
+ const all=search(solo);
+ const can=L?search(solo.filter(x=>x.d.lvl<=L)):null;
+ renderHero(m,nm,p);
+ $('team').innerHTML=teamHtml(all.team,all.best,L?'Melhor time geral':'')+(L?teamHtml(can.team,can.best,'Melhor time que dá pra farmar agora (Nv '+L+')'):'');
+ renderRank(solo,base,L);
+ 
+}
+function renderHero(m,nm,p){
+ const dom=['N','T','G'].sort((a,b)=>p[b]-p[a])[0];
+ const e=m.hunt;
+ $('heroBody').innerHTML=`<div class="hero">${img(m)}<div><h3>${esc(m.name)}</h3>
+ <div class="dist">${['N','T','G'].map(k=>`<i style="width:${p[k]*100}%;background:${COL[k]}"></i>`).join('')}</div>
+ ${['N','T','G'].map(k=>`<span class="tag ${CL[k]}">${TY[k]} ${Math.round(p[k]*100)}%</span>`).join('')}
+ <div style="margin-top:6px"><span class="tag hu">Hunt: ${m.hunt.sign}${m.hunt.stat} (${m.hunt.base}%)</span><span class="tag pv">PvP: ${m.pvp.sign}${m.pvp.stat} (${m.pvp.base}%)</span><span class="tag">${m.style==='D'?'À distância':'Corpo a corpo'}</span><span class="tag">Recarga base ${m.st[7]}</span></div>
+ <div class="note" style="margin-top:6px">Dano principal em <b>${TY[dom]}</b> · ${Math.min(nm,8)} de 8 skills liberadas · farma no Nv ${m.lvl}.</div></div></div>`;
+}
+function teamHtml(team,best,title){
+ const T=title?'<h3 class="sub">'+title+'</h3>':'';
+ if(!team.length)return T+'<div class="note">Nenhum apoio útil com esse nível.</div>';
+ const tot=best.tot,dims=DIMS.filter(k=>(tot[k]||0)>0);
+ const stats=dims.map(k=>{const v=Math.min(.3,tot[k]);return `<div class="st"><span>${LAB[k]}</span><div class="bar"><i style="width:${v/.3*100}%"></i></div><span class="n">${pct(v)}${tot[k]>.3?' ⚠':''}</span></div>`}).join('');
+ return T+`<div class="team">${team.map(x=>{const e=mode==='hunt'?x.d.hunt:x.d.pvp;return `<div class="sup">${img(x.d)}<div><b>${esc(x.d.name)}</b><small>${e.sign}${e.stat} · base ${e.base}% → <span class="good">${pct(Object.values(x.v)[0])}</span><br>farma no Nv ${x.d.lvl}</small></div></div>`}).join('')}</div>
+ <div class="res"><div class="score"><div class="k">Ganho de DPS${mode==='pvp'?' (ataque)':''}</div><div class="v">+${f1((best.atk-1)*100)}%</div>${mode==='pvp'?`<small>Defesa ×${best.def.toFixed(2).replace('.',',')} · pontuação ×${best.s.toFixed(2).replace('.',',')}</small>`:''}</div>
+ <div>${stats}<div class="note">Barra cheia = teto de 30% por status.</div></div></div>`;
+}
+function renderRank(solo,base,L){
+ const list=$('ord').value==='j'?DATA.filter(d=>d.id!==mainId).map(d=>({d,v:vec(d,mode),sc:null})):solo;
+ const by=new Map(solo.map(x=>[x.d.id,x]));
+ const rows=list.map(x=>{const d=x.d,c=C(d.id),e=mode==='hunt'?d.hunt:d.pvp,s=by.get(d.id);const useful=!!s;
+  const str=useful?pct(Object.values(s.v)[0]):'–',gn=useful?'+'+f1((s.sc.s/base-1)*100)+'%':'sem efeito aqui';
+  return `<tr class="${useful?'':'dim'} ${L&&d.lvl>L?'lock':''}" data-id="${d.id}"><td class="nm">${img(d)}${esc(d.name)}</td><td>${e.sign}${e.stat} <small>(base ${e.base}%)</small></td>
+  <td><select data-k="r">${RN.map((n,i)=>`<option value="${i}" ${c.r===i?'selected':''}>${n}</option>`).join('')}</select></td>
+  <td><select data-k="g">${[1,2,3,4,5].map((n,i)=>`<option value="${i}" ${c.g===i?'selected':''}>G${n}</option>`).join('')}</select></td>
+  <td class="ck"><label><input type="checkbox" data-k="d" ${c.d?'checked':''}>Desperto</label></td>
+  <td class="r">${str}</td><td class="r good">${gn}</td><td class="r"><b>Nv ${d.lvl}</b>${L?(d.lvl<=L?' <span class="ok">✔ já dá</span>':' <span class="no">✖ falta Nv '+(d.lvl-L)+'</span>'):''}</td></tr>`}).join('');
+ $('rank').innerHTML=`<div class="tblwrap"><table><thead><tr><th>Ninja</th><th>Efeito</th><th>Rank</th><th>Grau</th><th></th><th class="r">Força</th><th class="r">Ganho solo</th><th class="r">Farma no</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function renderPick(){
+ const q=$('q').value.trim().toLowerCase();
+ $('pick').innerHTML=DATA.filter(d=>d.name.toLowerCase().includes(q)).map(d=>`<div class="pk ${d.id===mainId?'on':''}" data-id="${d.id}">${img(d)}${esc(d.name)}</div>`).join('')||'<div class="note">Nenhum ninja com esse nome.</div>';
+}
+$('pick').addEventListener('click',e=>{const c=e.target.closest('.pk');if(!c)return;mainId=+c.dataset.id;renderPick();compute();$('hero').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('q').addEventListener('input',renderPick);
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;mode=b.dataset.m;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===b));compute()});
+$('lvl').value=(function(){try{return localStorage.getItem('nio_lvl')||''}catch(e){return ''}})();
+$('lvl').addEventListener('input',()=>{try{localStorage.setItem('nio_lvl',$('lvl').value)}catch(_){}});
+['mrank','ord','lvl'].forEach(i=>$(i).addEventListener('input',compute));
+$('bulk').addEventListener('input',e=>{if(e.target.value==='')return;DATA.forEach(d=>C(d.id).r=+e.target.value);saveCfg();e.target.value='';compute()});
+$('rank').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;const id=+t.closest('tr').dataset.id,c=C(id);c[k]=k==='d'?t.checked:+t.value;saveCfg();compute()});
+renderPick();compute();
+
+</script>
+</body>
+</html>
