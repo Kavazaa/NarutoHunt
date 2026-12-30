@@ -21,6 +21,11 @@ img.px{image-rendering:pixelated}
 .top img{width:40px;height:40px}
 .top h1{font:400 22px var(--titulo);margin:0;color:var(--ouro-claro);text-shadow:2px 2px 0 var(--selo-escuro)}
 .top small{display:block;font:500 12px var(--corpo);color:#d7c2a1;text-shadow:none;margin-top:2px}
+.apoio{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:linear-gradient(var(--selo),var(--selo-escuro));color:var(--ouro-claro);border:2px solid var(--ouro);border-radius:var(--r);font:400 13px var(--titulo);text-decoration:none;box-shadow:0 3px 0 #000a;white-space:nowrap;transition:transform .1s,filter .1s}
+.apoio:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.apoio:active{transform:translateY(1px);box-shadow:0 1px 0 #000a}
+.apoio:focus-visible{outline:2px solid var(--ouro-claro);outline-offset:2px}
+@media (max-width:520px){.top div{flex-wrap:wrap}.apoio{margin-left:0}}
 main{max-width:1120px;margin:auto;padding:16px;display:grid;gap:16px}
 .panel{background:var(--papel);color:var(--tinta);border:3px solid var(--madeira);border-radius:var(--rg);box-shadow:0 0 0 2px var(--ouro),0 6px 0 #000a;overflow:hidden}
 .panel>h2{margin:0;padding:9px 16px;background:linear-gradient(var(--madeira-clara),var(--madeira));color:var(--ouro-claro);font:400 15px var(--titulo);border-bottom:2px solid var(--ouro);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -28,7 +33,7 @@ main{max-width:1120px;margin:auto;padding:16px;display:grid;gap:16px}
 .pb{padding:16px}
 .note{color:var(--suave);font-size:13px;line-height:1.55}
 </style>
-<header class="top"><div><img class="px" src="img/bingo_book.png" alt=""><h1>Time de Apoio<small>Naruto Idle Online · calculadora de passivas do Bingo Book</small></h1></div></header>
+<header class="top"><div><img class="px" src="img/bingo_book.png" alt=""><h1>Time de Apoio<small>Naruto Idle Online · calculadora de passivas do Bingo Book</small></h1><a class="apoio" href="https://link.mercadopago.com.br/narutools" target="_blank" rel="noopener noreferrer">❤ Apoio opcional</a></div></header>
 <main>
 <section class="panel"><h2>1 · Escolhe teu ninja principal <small>toca no retrato</small></h2>
 <div class="pb"><input id="q" type="search" placeholder="Buscar ninja…" autocomplete="off"><div id="pick" class="pick"></div></div></section>
